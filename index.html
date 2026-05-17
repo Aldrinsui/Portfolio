@@ -1,0 +1,634 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;600;700&family=Cabinet+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0d0d12;
+  --paper:#f5f3ee;
+  --warm:#ede9e0;
+  --accent:#ff4d00;
+  --accent2:#00c896;
+  --accent3:#6c63ff;
+  --muted:#9b9589;
+  --border:#d4cfc6;
+}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Cabinet Grotesk',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+#cursor{
+  position:fixed;width:12px;height:12px;background:var(--accent);
+  border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s;
+  mix-blend-mode:multiply;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;border:1.5px solid var(--ink);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width .35s cubic-bezier(.25,.46,.45,.94),height .35s cubic-bezier(.25,.46,.45,.94),transform .08s linear;
+}
+body.hovering #cursor{width:6px;height:6px}
+body.hovering #cursor-ring{width:54px;height:54px;border-color:var(--accent)}
+
+#canvas-bg{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.4rem 3rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(245,243,238,0.88);
+  backdrop-filter:blur(10px);
+}
+.nav-mark{
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;
+  letter-spacing:.12em;color:var(--accent);font-weight:500;
+}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{
+  font-size:.82rem;font-weight:700;color:var(--muted);
+  text-decoration:none;letter-spacing:.06em;text-transform:uppercase;
+  transition:color .2s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-3px;left:0;right:0;
+  height:2px;background:var(--accent);transform:scaleX(0);
+  transform-origin:left;transition:transform .25s;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+.hero{
+  min-height:100vh;padding:8rem 3rem 5rem;
+  position:relative;display:flex;flex-direction:column;justify-content:center;
+  z-index:1;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  color:var(--accent2);letter-spacing:.25em;text-transform:uppercase;
+  margin-bottom:2rem;display:flex;align-items:center;gap:.8rem;
+}
+.eyebrow-dot{width:6px;height:6px;background:var(--accent2);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+.hero-name{
+  font-family:'Clash Display',sans-serif;
+  font-size:clamp(4rem,9vw,8rem);font-weight:700;line-height:.92;
+  letter-spacing:-.03em;margin-bottom:1.5rem;
+}
+.name-line{display:block;overflow:hidden}
+.name-word{
+  display:inline-block;
+  transform:translateY(110%);
+  animation:slideUp .8s cubic-bezier(.16,1,.3,1) forwards;
+}
+.name-word:nth-child(2){animation-delay:.12s}
+@keyframes slideUp{to{transform:translateY(0)}}
+
+.accent-char{color:var(--accent);position:relative}
+.accent-char::after{
+  content:attr(data-char);
+  position:absolute;left:0;top:0;
+  color:var(--accent3);
+  clip-path:inset(50% 0 0 0);
+  animation:glitch 4s infinite;
+}
+@keyframes glitch{
+  0%,90%,100%{clip-path:inset(50% 0 0 0);transform:translate(0)}
+  92%{clip-path:inset(20% 0 60% 0);transform:translate(-3px,1px)}
+  94%{clip-path:inset(60% 0 10% 0);transform:translate(3px,-1px)}
+  96%{clip-path:inset(40% 0 40% 0);transform:translate(-1px,2px)}
+}
+
+.hero-role{
+  font-size:1.1rem;color:var(--muted);font-weight:500;
+  margin-bottom:3rem;line-height:1.6;max-width:520px;
+}
+.role-tag{
+  display:inline-block;background:var(--ink);color:var(--paper);
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  padding:.3rem .7rem;letter-spacing:.08em;margin-right:.5rem;
+}
+
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:5rem}
+.btn-main{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;font-weight:700;
+  padding:1rem 2rem;background:var(--ink);color:var(--paper);
+  border:none;text-decoration:none;cursor:pointer;
+  transition:transform .2s,background .2s;letter-spacing:.04em;
+}
+.btn-main:hover{background:var(--accent);transform:translate(-2px,-2px)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:.9rem;font-weight:700;
+  padding:1rem 2rem;background:transparent;color:var(--ink);
+  border:1.5px solid var(--border);text-decoration:none;cursor:pointer;
+  transition:transform .2s,border-color .2s,color .2s;letter-spacing:.04em;
+}
+.btn-ghost:hover{border-color:var(--ink);transform:translate(-2px,-2px)}
+
+.ticker-bar{
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  overflow:hidden;white-space:nowrap;padding:.7rem 0;
+  background:var(--ink);color:var(--paper);margin-bottom:5rem;
+}
+.ticker-inner{
+  display:inline-flex;gap:3rem;
+  animation:ticker 20s linear infinite;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;
+}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{display:flex;align-items:center;gap:1rem}
+.ticker-sep{color:var(--accent);font-size:1.2rem}
+
+section.block{padding:6rem 3rem;position:relative;z-index:1}
+.section-head{
+  display:flex;align-items:center;gap:1.5rem;margin-bottom:4rem;
+}
+.section-num{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  color:var(--muted);letter-spacing:.15em;
+}
+.section-title{
+  font-family:'Clash Display',sans-serif;
+  font-size:clamp(2rem,5vw,3.5rem);font-weight:700;
+  letter-spacing:-.02em;line-height:1;
+}
+.section-line{flex:1;height:1px;background:var(--border)}
+
+.projects-list{display:flex;flex-direction:column;gap:0}
+.project-row{
+  display:grid;grid-template-columns:80px 1fr auto;
+  align-items:center;gap:2rem;
+  padding:2rem 0;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:padding .3s;
+  position:relative;overflow:hidden;
+}
+.project-row::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--warm);transition:width .3s;z-index:-1;
+}
+.project-row:hover::before{width:100%}
+.project-row:hover{padding-left:1rem}
+.proj-index{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  color:var(--muted);letter-spacing:.1em;
+}
+.proj-main{}
+.proj-title{
+  font-family:'Clash Display',sans-serif;font-size:1.5rem;
+  font-weight:600;margin-bottom:.35rem;
+}
+.proj-sub{
+  font-size:.85rem;color:var(--muted);font-weight:500;line-height:1.5;
+}
+.proj-metric{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  color:var(--accent2);margin-top:.3rem;
+}
+.proj-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.ptag{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  color:var(--muted);border:1px solid var(--border);
+  padding:.15rem .5rem;letter-spacing:.05em;
+}
+.proj-arrow{
+  font-size:1.4rem;color:var(--border);
+  transition:color .25s,transform .25s;
+}
+.project-row:hover .proj-arrow{color:var(--accent);transform:translate(4px,-4px)}
+
+.skills-area{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1px;border:1px solid var(--border);background:var(--border);
+}
+.skill-block{
+  background:var(--paper);padding:1.8rem 1.5rem;
+  transition:background .25s;cursor:default;
+}
+.skill-block:hover{background:var(--warm)}
+.skill-label{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  color:var(--accent);letter-spacing:.15em;text-transform:uppercase;
+  margin-bottom:.8rem;
+}
+.skill-name{font-size:1rem;font-weight:700;margin-bottom:.6rem}
+.skill-items{font-size:.82rem;color:var(--muted);line-height:1.9;font-weight:500}
+
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.about-text{}
+.about-lead{
+  font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:600;
+  letter-spacing:-.02em;line-height:1.2;margin-bottom:1.5rem;
+}
+.about-body{font-size:.95rem;color:var(--muted);line-height:1.9;margin-bottom:1.5rem;font-weight:500}
+.about-right{display:flex;flex-direction:column;gap:1rem}
+.stat-card{
+  background:var(--warm);padding:1.5rem;
+  border-left:3px solid var(--accent);
+}
+.stat-big{
+  font-family:'Clash Display',sans-serif;font-size:2.5rem;
+  font-weight:700;line-height:1;margin-bottom:.3rem;
+}
+.stat-desc{font-size:.82rem;color:var(--muted);font-weight:500}
+
+.contact-area{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--border);
+}
+.contact-tile{
+  padding:2rem;border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:.4rem;
+  text-decoration:none;color:var(--ink);
+  transition:background .2s;
+}
+.contact-tile:hover{background:var(--warm)}
+.ctile-label{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  color:var(--muted);letter-spacing:.15em;text-transform:uppercase;
+}
+.ctile-val{font-size:1rem;font-weight:700}
+.ctile-icon{font-size:1.5rem;margin-bottom:.5rem}
+
+.hire-cta{
+  background:var(--ink);color:var(--paper);
+  padding:4rem 3rem;text-align:center;
+  position:relative;z-index:1;overflow:hidden;
+}
+.hire-bg-text{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Clash Display',sans-serif;font-size:12rem;font-weight:700;
+  color:rgba(255,255,255,.03);white-space:nowrap;pointer-events:none;
+  letter-spacing:-.05em;
+}
+.hire-title{
+  font-family:'Clash Display',sans-serif;font-size:clamp(2.5rem,6vw,5rem);
+  font-weight:700;letter-spacing:-.03em;margin-bottom:1rem;
+  position:relative;
+}
+.hire-sub{color:rgba(255,255,255,.5);font-size:1rem;margin-bottom:2.5rem;position:relative}
+.hire-email{
+  font-family:'JetBrains Mono',monospace;font-size:1.1rem;
+  color:var(--accent);text-decoration:none;position:relative;
+  border-bottom:1px solid var(--accent);padding-bottom:.2rem;
+}
+
+footer{
+  border-top:1px solid var(--border);padding:1.5rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);
+  position:relative;z-index:1;
+}
+
+.available-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(0,200,150,.12);color:#006e50;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  padding:.4rem 1rem;letter-spacing:.1em;margin-bottom:1.5rem;
+}
+.badge-dot{width:6px;height:6px;background:#00c896;border-radius:50%;animation:pulse 1.5s infinite}
+</style>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas-bg"></canvas>
+
+<nav>
+  <div class="nav-mark">JA // 2026</div>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <div class="available-badge">
+    <span class="badge-dot"></span>
+    Available for freelance projects
+  </div>
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    AI/ML Engineer · Full-Stack · Chennai, India
+  </div>
+  <h1 class="hero-name">
+    <span class="name-line"><span class="name-word">Jenitt</span></span>
+    <span class="name-line"><span class="name-word"><span class="accent-char" data-char="A">A</span>ldrin</span></span>
+  </h1>
+  <p class="hero-role">
+    <span class="role-tag">Computer Vision</span>
+    <span class="role-tag">NLP / LLM</span>
+    <span class="role-tag">Full-Stack AI</span>
+    <br><br>
+    I turn hard ML problems into working products —<br>
+    from classical CV trackers to encrypted real-time apps.
+  </p>
+  <div class="hero-cta">
+    <a href="#work" class="btn-main">See my work →</a>
+    <a href="mailto:aldrinjerry24@gmail.com" class="btn-ghost">Hire me ↗</a>
+  </div>
+</section>
+
+<div class="ticker-bar">
+  <div class="ticker-inner" id="ticker"></div>
+</div>
+
+<section class="block" id="work">
+  <div class="section-head">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Selected Work</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-list">
+
+    <div class="project-row">
+      <div class="proj-index">CV — 01</div>
+      <div class="proj-main">
+        <div class="proj-title">Multi-Object Tracker</div>
+        <div class="proj-sub">Classical CV pipeline for AutoBG.ai — MOG2 + Kalman filters + IoU matching. Zero deep learning.</div>
+        <div class="proj-metric">↓ ID explosion: 396 → 150 unique IDs across 3,000 frames (62% reduction)</div>
+        <div class="proj-tags">
+          <span class="ptag">OpenCV</span><span class="ptag">Kalman Filter</span><span class="ptag">MOG2</span><span class="ptag">Python</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project-row">
+      <div class="proj-index">SEC — 02</div>
+      <div class="proj-main">
+        <div class="proj-title">SecureChat — E2E Messenger</div>
+        <div class="proj-sub">Django Channels + Redis backend. React Native + Swift biometric auth. X25519/AES-256-GCM encryption.</div>
+        <div class="proj-metric">Target: 10,000 msgs/s · p95 latency ≤ 30ms · Docker Compose cluster</div>
+        <div class="proj-tags">
+          <span class="ptag">Django</span><span class="ptag">React Native</span><span class="ptag">X25519</span><span class="ptag">Redis</span><span class="ptag">Docker</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project-row">
+      <div class="proj-index">ML — 03</div>
+      <div class="proj-main">
+        <div class="proj-title">Medical Image Segmentation</div>
+        <div class="proj-sub">Deep learning model for clinical image segmentation. PyTorch, trained on annotated medical datasets.</div>
+        <div class="proj-metric">PyTorch · CNN · Clinical accuracy benchmark</div>
+        <div class="proj-tags">
+          <span class="ptag">PyTorch</span><span class="ptag">Segmentation</span><span class="ptag">Medical AI</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project-row">
+      <div class="proj-index">NLP — 04</div>
+      <div class="proj-main">
+        <div class="proj-title">RAG Semantic Search Pipeline</div>
+        <div class="proj-sub">Retrieval-Augmented Generation for document Q&A. Vector embeddings + LLM grounding, minimal hallucination.</div>
+        <div class="proj-metric">Semantic retrieval · LLM grounding · Production-ready</div>
+        <div class="proj-tags">
+          <span class="ptag">RAG</span><span class="ptag">Embeddings</span><span class="ptag">LLM</span><span class="ptag">Python</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project-row">
+      <div class="proj-index">DATA — 05</div>
+      <div class="proj-main">
+        <div class="proj-title">E-Commerce Analytics Dashboard</div>
+        <div class="proj-sub">End-to-end data pipeline with Power BI dashboards. Optimised SQL for fast reporting on large datasets.</div>
+        <div class="proj-metric">Power BI · SQL optimisation · Business KPIs</div>
+        <div class="proj-tags">
+          <span class="ptag">Power BI</span><span class="ptag">SQL</span><span class="ptag">Python</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project-row">
+      <div class="proj-index">STARTUP — 06</div>
+      <div class="proj-main">
+        <div class="proj-title">gigBand — Musician Booking Platform</div>
+        <div class="proj-sub">Marketplace startup for musicians and venues. MVP, pitch deck, revenue model, accelerator research.</div>
+        <div class="proj-metric">9-slide investor deck · WhatsApp/UPI MVP · Zero-cost launch strategy</div>
+        <div class="proj-tags">
+          <span class="ptag">Product</span><span class="ptag">React</span><span class="ptag">Startup</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="block" id="skills" style="background:var(--warm)">
+  <div class="section-head">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Skills &amp; Stack</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-area">
+    <div class="skill-block">
+      <div class="skill-label">Machine Learning</div>
+      <div class="skill-name">Core ML</div>
+      <div class="skill-items">PyTorch<br>scikit-learn<br>Kalman Filters<br>RAG Pipelines</div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-label">Vision</div>
+      <div class="skill-name">Computer Vision</div>
+      <div class="skill-items">OpenCV<br>MOG2<br>YOLOv8<br>Segmentation</div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-label">Backend</div>
+      <div class="skill-name">Server Side</div>
+      <div class="skill-items">Django / Channels<br>Node.js<br>Redis<br>WebSockets</div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-label">Frontend / Mobile</div>
+      <div class="skill-name">UI Layer</div>
+      <div class="skill-items">React Native<br>React<br>Swift modules<br>Power BI</div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-label">Cryptography</div>
+      <div class="skill-name">Security</div>
+      <div class="skill-items">X25519<br>AES-256-GCM<br>E2E Encryption<br>Biometric Auth</div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-label">DevOps</div>
+      <div class="skill-name">Infrastructure</div>
+      <div class="skill-items">Docker Compose<br>Locust load testing<br>CI/CD<br>Git</div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="about">
+  <div class="section-head">
+    <span class="section-num">03</span>
+    <h2 class="section-title">About Me</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="about-lead">Engineer by training.<br>Builder by obsession.</div>
+      <p class="about-body">Final-year CSE student at SRMIST Chennai, graduating May 2026. I chase hard problems — right now that's classical computer vision, end-to-end encryption, and ancient language ML decoding.</p>
+      <p class="about-body">Outside code: fitness, eFootball, and building startup ideas from scratch. I'm also prepping for AFCAT alongside everything else — because one thing at a time is boring.</p>
+      <p class="about-body">I don't just build — I obsess over metrics, debug at 2am, and ship things that actually work.</p>
+    </div>
+    <div class="about-right">
+      <div class="stat-card">
+        <div class="stat-big">62%</div>
+        <div class="stat-desc">ID explosion reduction in AutoBG.ai CV assessment</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--accent2)">
+        <div class="stat-big">10K</div>
+        <div class="stat-desc">msgs/sec target throughput in SecureChat</div>
+      </div>
+      <div class="stat-card" style="border-color:var(--accent3)">
+        <div class="stat-big">6+</div>
+        <div class="stat-desc">shipped projects across CV, NLP, full-stack, data</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="contact" style="background:var(--warm)">
+  <div class="section-head">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Let's Connect</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-area">
+    <a href="mailto:aldrinjerry24@gmail.com" class="contact-tile">
+      <div class="ctile-icon">✉</div>
+      <div class="ctile-label">Email</div>
+      <div class="ctile-val">aldrinjerry24@gmail.com</div>
+    </a>
+    <a href="https://github.com/Aldrinsui" target="_blank" class="contact-tile">
+      <div class="ctile-icon">⌥</div>
+      <div class="ctile-label">GitHub</div>
+      <div class="ctile-val">github.com/Aldrinsui</div>
+    </a>
+    <div class="contact-tile" style="cursor:default">
+      <div class="ctile-icon">in</div>
+      <div class="ctile-label">LinkedIn</div>
+      <div class="ctile-val">Jenitt Aldrin</div>
+    </div>
+    <div class="contact-tile" style="cursor:default">
+      <div class="ctile-icon">📍</div>
+      <div class="ctile-label">Location</div>
+      <div class="ctile-val">Chennai, India · Remote OK</div>
+    </div>
+  </div>
+</section>
+
+<div class="hire-cta">
+  <div class="hire-bg-text">HIRE ME</div>
+  <h2 class="hire-title">Got a project?<br>Let's build it.</h2>
+  <p class="hire-sub">Open for CV, NLP, full-stack AI, and data projects. Fast, precise, obsessed with results.</p>
+  <a href="mailto:aldrinjerry24@gmail.com" class="hire-email">aldrinjerry24@gmail.com</a>
+</div>
+
+<footer>
+  <span>© 2026 Jenitt Aldrin</span>
+  <span>Chennai · Built with precision + stubbornness</span>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+
+(function animRing(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+
+document.querySelectorAll('a,button,.project-row,.skill-block,.contact-tile').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+
+const items=['Computer Vision','Kalman Filters','MOG2','PyTorch','Django','React Native','X25519','AES-256-GCM','RAG Pipelines','Docker','Redis','Medical AI','NLP','Full-Stack AI','Chennai','Available for Hire'];
+const ticker=document.getElementById('ticker');
+const doubled=[...items,...items];
+ticker.innerHTML=doubled.map(t=>`<span class="ticker-item"><span>${t}</span><span class="ticker-sep">×</span></span>`).join('');
+
+const canvas=document.getElementById('canvas-bg');
+const ctx=canvas.getContext('2d');
+let W,H,dots=[];
+
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  dots=[];
+  for(let i=0;i<55;i++){
+    dots.push({
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*2+.5,
+      vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+      op:Math.random()*.5+.1
+    });
+  }
+}
+resize();
+window.addEventListener('resize',resize);
+
+let animMx=W/2,animMy=H/2;
+document.addEventListener('mousemove',e=>{animMx=e.clientX;animMy=e.clientY});
+
+function drawFrame(){
+  ctx.clearRect(0,0,W,H);
+  dots.forEach(d=>{
+    d.x+=d.vx;d.y+=d.vy;
+    if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+    if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+    const dist=Math.hypot(d.x-animMx,d.y-animMy);
+    const glow=Math.max(0,1-dist/200);
+    ctx.beginPath();
+    ctx.arc(d.x,d.y,d.r+glow*2,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,77,0,${d.op+glow*.4})`;
+    ctx.fill();
+  });
+  dots.forEach((a,i)=>{
+    dots.slice(i+1).forEach(b=>{
+      const dist=Math.hypot(a.x-b.x,a.y-b.y);
+      if(dist<100){
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=`rgba(180,170,160,${(1-dist/100)*.15})`;
+        ctx.lineWidth=.5;ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+document.querySelectorAll('.name-word').forEach(w=>w.style.transform='translateY(110%)');
+setTimeout(()=>{
+  document.querySelectorAll('.name-word').forEach((w,i)=>{
+    w.style.transition=`transform .9s cubic-bezier(.16,1,.3,1) ${i*.15}s`;
+    w.style.transform='translateY(0)';
+  });
+},100);
+</script>
