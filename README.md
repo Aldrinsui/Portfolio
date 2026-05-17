@@ -1,1 +1,1 @@
-My portfoli if care to open it might be cool 
+My portfolio  if you  care to open...it might be cool 
